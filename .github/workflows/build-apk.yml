@@ -15,18 +15,21 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - uses: android-actions/setup-android@v3
-
-      - uses: gradle/actions/setup-gradle@v4
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.7'
+
+      - name: Setup Android SDK
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "platforms;android-34" "build-tools;34.0.0"
 
       - name: Extract project
         run: unzip -q MuslimCompanion-phone-build.zip
 
       - name: Build APK
-        working-directory: MuslimCompanion
-        run: gradle assembleDebug
+        run: gradle -p MuslimCompanion assembleDebug
 
       - uses: actions/upload-artifact@v4
         with:
